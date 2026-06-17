@@ -1,0 +1,27 @@
+# Environment / secrets
+.env
+*.env
+
+# Streaming scratch — regenerated at runtime, never commit
+exports/
+checkpoints/
+_spark_metadata/
+*.parquet
+*.crc
+
+# Large media / archives
+*.mkv
+*.mp4
+*.rar
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

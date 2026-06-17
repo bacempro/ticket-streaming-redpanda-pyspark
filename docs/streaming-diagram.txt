@@ -1,0 +1,25 @@
+flowchart TD
+    subgraph Docker Compose
+        RP[Redpanda broker]
+        INIT[redpanda-init\ncreate topic client_tickets]
+        PROD[Producer container\nPython + kafka-python]
+        SPARK[PySpark streaming job\napache/spark:4.0.2-python3]
+        CHK[Docker volume\nSpark checkpoints]
+    end
+
+    INIT --> RP
+    PROD -->|publish JSON tickets| RP
+    RP -->|consume topic client_tickets| SPARK
+
+    SPARK -->|enrichment:\nsupport_team| ENRICHED[enriched_tickets\nParquet]
+    SPARK -->|aggregation:\ncount by type/priority/team| SNAPSHOT[ticket_counts_snapshot\nParquet]
+    SPARK -->|micro-batch history| HISTORY[ticket_counts_history\nParquet]
+    SPARK --> CHK
+
+    subgraph Host machine
+        EXPORTS[./exports]
+    end
+
+    ENRICHED --> EXPORTS
+    SNAPSHOT --> EXPORTS
+    HISTORY --> EXPORTS
